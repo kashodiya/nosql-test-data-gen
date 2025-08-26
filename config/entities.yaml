@@ -1,0 +1,222 @@
+
+entities:
+  customer:
+    description: "Customer business entity representing user accounts"
+    sources:
+      - type: dynamodb
+        connection_params:
+          region: us-east-1
+        table: customers
+        primary_key: customer_id
+      - type: s3
+        connection_params:
+          region: us-east-1
+        bucket: customer-data
+        prefix: profiles/
+        format: json
+    relationships:
+      - entity: order
+        type: one_to_many
+        foreign_key: customer_id
+        description: "Customer can have multiple orders"
+      - entity: payment
+        type: one_to_many
+        foreign_key: customer_id
+        description: "Customer can have multiple payment methods"
+    schema:
+      customer_id:
+        type: string
+        likely_identifier: true
+      email:
+        type: string
+        likely_email: true
+      name:
+        type: string
+      phone:
+        type: string
+      address:
+        type: string
+      registration_date:
+        type: datetime
+      account_status:
+        type: string
+
+  order:
+    description: "Order business entity representing customer purchases"
+    sources:
+      - type: dynamodb
+        connection_params:
+          region: us-east-1
+        table: orders
+        primary_key: order_id
+      - type: s3
+        connection_params:
+          region: us-east-1
+        bucket: order-logs
+        prefix: transactions/
+        format: parquet
+    relationships:
+      - entity: customer
+        type: many_to_one
+        foreign_key: customer_id
+        description: "Order belongs to a customer"
+      - entity: order_item
+        type: one_to_many
+        foreign_key: order_id
+        description: "Order contains multiple items"
+      - entity: payment
+        type: one_to_one
+        foreign_key: payment_id
+        description: "Order has associated payment"
+    schema:
+      order_id:
+        type: string
+        likely_identifier: true
+      customer_id:
+        type: string
+        likely_identifier: true
+      order_date:
+        type: datetime
+      order_status:
+        type: string
+      order_total:
+        type: float
+      shipping_address:
+        type: string
+      billing_address:
+        type: string
+
+  order_item:
+    description: "Individual items within an order"
+    sources:
+      - type: dynamodb
+        connection_params:
+          region: us-east-1
+        table: order_items
+        primary_key: item_id
+    relationships:
+      - entity: order
+        type: many_to_one
+        foreign_key: order_id
+        description: "Item belongs to an order"
+      - entity: product
+        type: many_to_one
+        foreign_key: product_id
+        description: "Item references a product"
+    schema:
+      item_id:
+        type: string
+        likely_identifier: true
+      order_id:
+        type: string
+        likely_identifier: true
+      product_id:
+        type: string
+        likely_identifier: true
+      quantity:
+        type: integer
+      unit_price:
+        type: float
+      total_price:
+        type: float
+
+  product:
+    description: "Product catalog entity"
+    sources:
+      - type: s3
+        connection_params:
+          region: us-east-1
+        bucket: product-catalog
+        prefix: products/
+        format: json
+    relationships:
+      - entity: order_item
+        type: one_to_many
+        foreign_key: product_id
+        description: "Product can be in multiple order items"
+      - entity: category
+        type: many_to_one
+        foreign_key: category_id
+        description: "Product belongs to a category"
+    schema:
+      product_id:
+        type: string
+        likely_identifier: true
+      name:
+        type: string
+      description:
+        type: string
+      category_id:
+        type: string
+        likely_identifier: true
+      price:
+        type: float
+      stock_quantity:
+        type: integer
+      created_date:
+        type: datetime
+
+  category:
+    description: "Product category entity"
+    sources:
+      - type: s3
+        connection_params:
+          region: us-east-1
+        bucket: product-catalog
+        prefix: categories/
+        format: json
+    relationships:
+      - entity: product
+        type: one_to_many
+        foreign_key: category_id
+        description: "Category contains multiple products"
+    schema:
+      category_id:
+        type: string
+        likely_identifier: true
+      name:
+        type: string
+      description:
+        type: string
+      parent_category_id:
+        type: string
+        likely_identifier: true
+
+  payment:
+    description: "Payment transaction entity"
+    sources:
+      - type: dynamodb
+        connection_params:
+          region: us-east-1
+        table: payments
+        primary_key: payment_id
+    relationships:
+      - entity: customer
+        type: many_to_one
+        foreign_key: customer_id
+        description: "Payment belongs to a customer"
+      - entity: order
+        type: one_to_one
+        foreign_key: order_id
+        description: "Payment is for an order"
+    schema:
+      payment_id:
+        type: string
+        likely_identifier: true
+      customer_id:
+        type: string
+        likely_identifier: true
+      order_id:
+        type: string
+        likely_identifier: true
+      payment_method:
+        type: string
+      amount:
+        type: float
+      currency:
+        type: string
+      payment_date:
+        type: datetime
+      status:
+        type: string
+

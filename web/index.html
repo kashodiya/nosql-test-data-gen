@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Data Generation System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: white;
+            border-radius: 10px;
+            padding: 5px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .nav-tab:hover:not(.active) {
+            background: #f0f0f0;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .entity-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .entity-card {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .entity-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .entity-card h3 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .entity-card p {
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .entity-meta {
+            font-size: 0.9rem;
+            color: #888;
+        }
+
+        .job-list {
+            margin-top: 2rem;
+        }
+
+        .job-item {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .job-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .job-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-running { background: #d4edda; color: #155724; }
+        .status-completed { background: #d1ecf1; color: #0c5460; }
+        .status-failed { background: #f8d7da; color: #721c24; }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #667eea;
+            transition: width 0.3s ease;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-tabs {
+                flex-direction: column;
+            }
+            
+            .entity-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Test Data Generation System</h1>
+            <p>Generate realistic test datasets from business entities with maintained relationships</p>
+        </div>
+
+        <div class="nav-tabs">
+            <div class="nav-tab active" onclick="showTab('entities')">Entities</div>
+            <div class="nav-tab" onclick="showTab('functional')">Functional Tests</div>
+            <div class="nav-tab" onclick="showTab('load')">Load Tests</div>
+            <div class="nav-tab" onclick="showTab('jobs')">Jobs</div>
+        </div>
+
+        <!-- Entities Tab -->
+        <div id="entities-tab" class="tab-content active">
+            <h2>Business Entities</h2>
+            <p>Manage your business entities and their relationships</p>
+            
+            <div class="two-column">
+                <div>
+                    <h3>Registered Entities</h3>
+                    <button class="btn" onclick="loadEntities()">Refresh Entities</button>
+                    <div id="entities-list" class="entity-list">
+                        <!-- Entities will be loaded here -->
+                    </div>
+                </div>
+                
+                <div>
+                    <h3>Entity Actions</h3>
+                    <div class="form-group">
+                        <button class="btn btn-secondary" onclick="validateEntities()">Validate Entity Graph</button>
+                    </div>
+                    <div class="form-group">
+                        <button class="btn btn-secondary" onclick="discoverRelationships()">Discover Relationships</button>
+                    </div>
+                    <div id="entity-actions-result"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Functional Tests Tab -->
+        <div id="functional-tab" class="tab-content">
+            <h2>Functional Test Data Generation</h2>
+            <p>Generate targeted datasets for functional testing</p>
+            
+            <form id="functional-form">
+                <div class="form-group">
+                    <label for="func-name">Test Name:</label>
+                    <input type="text" id="func-name" required placeholder="e.g., checkout_flow_test">
+                </div>
+                
+                <div class="form-group">
+                    <label for="func-description">Description:</label>
+                    <textarea id="func-description" rows="3" placeholder="Describe the purpose of this test data"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="func-entity">Entity:</label>
+                    <select id="func-entity" required>
+                        <option value="">Select an entity</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="func-count">Record Count:</label>
+                    <input type="number" id="func-count" min="1" max="10000" value="100" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="func-include-related" checked>
+                        Include Related Entities
+                    </label>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="func-anonymize" checked>
+                        Anonymize Sensitive Data
+                    </label>
+                </div>
+                
+                <button type="submit" class="btn">Generate Functional Test Data</button>
+            </form>
+            
+            <div id="functional-result"></div>
+        </div>
+
+        <!-- Load Tests Tab -->
+        <div id="load-tab" class="tab-content">
+            <h2>Load Test Data Generation</h2>
+            <p>Generate large-scale datasets for performance testing</p>
+            
+            <form id="load-form">
+                <div class="form-group">
+                    <label for="load-name">Test Name:</label>
+                    <input type="text" id="load-name" required placeholder="e.g., peak_traffic_simulation">
+                </div>
+                
+                <div class="form-group">
+                    <label for="load-description">Description:</label>
+                    <textarea id="load-description" rows="3" placeholder="Describe the load test scenario"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="load-volume">Total Volume:</label>
+                    <input type="number" id="load-volume" min="1000" max="1000000" value="10000" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="load-entity">Primary Entity:</label>
+                    <select id="load-entity" required>
+                        <option value="">Select an entity</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="load-distribution">Distribution:</label>
+                    <select id="load-distribution">
+                        <option value="normal">Normal</option>
+                        <option value="exponential">Exponential</option>
+                        <option value="uniform">Uniform</option>
+                        <option value="zipf">Zipf</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="load-maintain-relationships" checked>
+                        Maintain Relationships
+                    </label>
+                </div>
+                
+                <button type="submit" class="btn">Generate Load Test Data</button>
+            </form>
+            
+            <div id="load-result"></div>
+        </div>
+
+        <!-- Jobs Tab -->
+        <div id="jobs-tab" class="tab-content">
+            <h2>Generation Jobs</h2>
+            <p>Monitor and manage data generation jobs</p>
+            
+            <button class="btn btn-secondary" onclick="loadJobs()">Refresh Jobs</button>
+            
+            <div id="jobs-list" class="job-list">
+                <!-- Jobs will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:52712';
+        let entities = [];
+        let jobs = [];
+
+        // Tab Management
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.classList.add('active');
+
+            // Load data for specific tabs
+            if (tabName === 'entities') {
+                loadEntities();
+            } else if (tabName === 'jobs') {
+                loadJobs();
+            }
+        }
+
+        // API Helper Functions
+        async function apiCall(endpoint, options = {}) {
+            try {
+                const response = await fetch(API_BASE + endpoint, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...options.headers
+                    },
+                    ...options
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error('API call failed:', error);
+                showAlert('API call failed: ' + error.message, 'error');
+                throw error;
+            }
+        }
+
+        // Entity Management
+        async function loadEntities() {
+            try {
+                entities = await apiCall('/entities');
+                displayEntities();
+                populateEntitySelects();
+            } catch (error) {
+                console.error('Failed to load entities:', error);
+            }
+        }
+
+        function displayEntities() {
+            const container = document.getElementById('entities-list');
+            
+            if (entities.length === 0) {
+                container.innerHTML = '<p>No entities registered. Load the default configuration to get started.</p>';
+                return;
+            }
+
+            container.innerHTML = entities.map(entityName => `
+                <div class="entity-card" onclick="showEntityDetails('${entityName}')">
+                    <h3>${entityName}</h3>
+                    <p>Click to view details</p>
+                    <div class="entity-meta">
+                        <small>Registered entity</small>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function showEntityDetails(entityName) {
+            try {
+                const entity = await apiCall(`/entities/${entityName}`);
+                
+                const details = `
+                    <div class="alert alert-success">
+                        <h4>${entity.name}</h4>
+                        <p><strong>Description:</strong> ${entity.description}</p>
+                        <p><strong>Sources:</strong> ${entity.sources.length}</p>
+                        <p><strong>Relationships:</strong> ${entity.relationships.length}</p>
+                        <p><strong>Created:</strong> ${new Date(entity.created_at).toLocaleString()}</p>
+                    </div>
+                `;
+                
+                document.getElementById('entity-actions-result').innerHTML = details;
+            } catch (error) {
+                console.error('Failed to load entity details:', error);
+            }
+        }
+
+        function populateEntitySelects() {
+            const selects = ['func-entity', 'load-entity'];
+            
+            selects.forEach(selectId => {
+                const select = document.getElementById(selectId);
+                select.innerHTML = '<option value="">Select an entity</option>';
+                
+                entities.forEach(entityName => {
+                    const option = document.createElement('option');
+                    option.value = entityName;
+                    option.textContent = entityName;
+                    select.appendChild(option);
+                });
+            });
+        }
+
+        async function validateEntities() {
+            try {
+                const result = await apiCall('/entities/validate');
+                
+                let message = result.valid ? 
+                    'Entity graph is valid!' : 
+                    'Entity graph has errors:\n' + result.errors.join('\n');
+                
+                const alertClass = result.valid ? 'alert-success' : 'alert-error';
+                
+                document.getElementById('entity-actions-result').innerHTML = `
+                    <div class="alert ${alertClass}">
+                        <pre>${message}</pre>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Failed to validate entities:', error);
+            }
+        }
+
+        async function discoverRelationships() {
+            try {
+                const result = await apiCall('/entities/discover-relationships', { method: 'POST' });
+                
+                const message = result.count > 0 ?
+                    `Discovered ${result.count} potential relationships` :
+                    'No new relationships discovered';
+                
+                document.getElementById('entity-actions-result').innerHTML = `
+                    <div class="alert alert-success">
+                        <p>${message}</p>
+                        ${result.discovered_relationships.length > 0 ? 
+                            '<pre>' + JSON.stringify(result.discovered_relationships, null, 2) + '</pre>' : 
+                            ''
+                        }
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Failed to discover relationships:', error);
+            }
+        }
+
+        // Functional Test Generation
+        document.getElementById('functional-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                name: document.getElementById('func-name').value,
+                description: document.getElementById('func-description').value,
+                entities: {},
+                anonymize: document.getElementById('func-anonymize').checked
+            };
+
+            const entityName = document.getElementById('func-entity').value;
+            const count = parseInt(document.getElementById('func-count').value);
+            const includeRelated = document.getElementById('func-include-related').checked;
+
+            formData.entities[entityName] = {
+                count: count,
+                criteria: [],
+                include_related: includeRelated,
+                related_depth: 1
+            };
+
+            try {
+                showLoading('functional-result');
+                const result = await apiCall('/generate/functional', {
+                    method: 'POST',
+                    body: JSON.stringify(formData)
+                });
+
+                document.getElementById('functional-result').innerHTML = `
+                    <div class="alert alert-success">
+                        <p>${result.message}</p>
+                        <p>Job ID: ${result.job_id}</p>
+                        <button class="btn btn-secondary" onclick="showTab('jobs')">View Jobs</button>
+                    </div>
+                `;
+            } catch (error) {
+                document.getElementById('functional-result').innerHTML = `
+                    <div class="alert alert-error">
+                        <p>Failed to start generation: ${error.message}</p>
+                    </div>
+                `;
+            }
+        });
+
+        // Load Test Generation
+        document.getElementById('load-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                name: document.getElementById('load-name').value,
+                description: document.getElementById('load-description').value,
+                volume: parseInt(document.getElementById('load-volume').value),
+                entities: {},
+                distribution: document.getElementById('load-distribution').value,
+                relationships_maintained: document.getElementById('load-maintain-relationships').checked
+            };
+
+            const entityName = document.getElementById('load-entity').value;
+            formData.entities[entityName] = {
+                count: Math.floor(formData.volume * 0.8), // 80% of volume for primary entity
+                distribution: formData.distribution
+            };
+
+            try {
+                showLoading('load-result');
+                const result = await apiCall('/generate/load', {
+                    method: 'POST',
+                    body: JSON.stringify(formData)
+                });
+
+                document.getElementById('load-result').innerHTML = `
+                    <div class="alert alert-success">
+                        <p>${result.message}</p>
+                        <p>Job ID: ${result.job_id}</p>
+                        <button class="btn btn-secondary" onclick="showTab('jobs')">View Jobs</button>
+                    </div>
+                `;
+            } catch (error) {
+                document.getElementById('load-result').innerHTML = `
+                    <div class="alert alert-error">
+                        <p>Failed to start generation: ${error.message}</p>
+                    </div>
+                `;
+            }
+        });
+
+        // Job Management
+        async function loadJobs() {
+            try {
+                jobs = await apiCall('/jobs');
+                displayJobs();
+            } catch (error) {
+                console.error('Failed to load jobs:', error);
+            }
+        }
+
+        function displayJobs() {
+            const container = document.getElementById('jobs-list');
+            
+            if (jobs.length === 0) {
+                container.innerHTML = '<p>No generation jobs found.</p>';
+                return;
+            }
+
+            container.innerHTML = jobs.map(job => `
+                <div class="job-item">
+                    <div class="job-header">
+                        <h4>${job.name}</h4>
+                        <span class="job-status status-${job.status}">${job.status.toUpperCase()}</span>
+                    </div>
+                    <p><strong>Type:</strong> ${job.type}</p>
+                    <p><strong>Created:</strong> ${new Date(job.created_at).toLocaleString()}</p>
+                    ${job.started_at ? `<p><strong>Started:</strong> ${new Date(job.started_at).toLocaleString()}</p>` : ''}
+                    ${job.completed_at ? `<p><strong>Completed:</strong> ${new Date(job.completed_at).toLocaleString()}</p>` : ''}
+                    ${job.error_message ? `<p><strong>Error:</strong> ${job.error_message}</p>` : ''}
+                    
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${job.progress * 100}%"></div>
+                    </div>
+                    
+                    <div style="margin-top: 1rem;">
+                        ${job.status === 'completed' ? 
+                            `<button class="btn btn-secondary" onclick="downloadResult('${job.id}')">Download Result</button>` : 
+                            ''
+                        }
+                        ${job.status !== 'running' ? 
+                            `<button class="btn btn-secondary" onclick="deleteJob('${job.id}')">Delete</button>` : 
+                            ''
+                        }
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function downloadResult(jobId) {
+            try {
+                const result = await apiCall(`/jobs/${jobId}/result`);
+                
+                // Create and download JSON file
+                const blob = new Blob([JSON.stringify(result, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `test_data_${jobId}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                showAlert('Result downloaded successfully!', 'success');
+            } catch (error) {
+                console.error('Failed to download result:', error);
+            }
+        }
+
+        async function deleteJob(jobId) {
+            if (!confirm('Are you sure you want to delete this job?')) {
+                return;
+            }
+
+            try {
+                await apiCall(`/jobs/${jobId}`, { method: 'DELETE' });
+                showAlert('Job deleted successfully!', 'success');
+                loadJobs();
+            } catch (error) {
+                console.error('Failed to delete job:', error);
+            }
+        }
+
+        // Utility Functions
+        function showLoading(containerId) {
+            document.getElementById(containerId).innerHTML = `
+                <div style="text-align: center; padding: 2rem;">
+                    <div class="loading"></div>
+                    <p>Processing...</p>
+                </div>
+            `;
+        }
+
+        function showAlert(message, type) {
+            const alertClass = type === 'success' ? 'alert-success' : 'alert-error';
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert ${alertClass}`;
+            alertDiv.innerHTML = `<p>${message}</p>`;
+            
+            document.body.insertBefore(alertDiv, document.body.firstChild);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        // Auto-refresh jobs every 5 seconds when on jobs tab
+        setInterval(() => {
+            if (document.getElementById('jobs-tab').classList.contains('active')) {
+                loadJobs();
+            }
+        }, 5000);
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadEntities();
+        });
+    </script>
+</body>
+</html>
